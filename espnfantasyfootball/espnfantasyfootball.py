@@ -6,7 +6,7 @@ class FantasyLeague:
     '''
     ESPN Fantasy Football League class for pulling data from the ESPN API
     '''
-    BASE_URL = "https://fantasy.espn.com/apis/v3/games/ffl/seasons/{year}/segments/0/leagues/{league_id}"
+    BASE_URL = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{year}/segments/0/leagues/{league_id}"
     POSITION_MAPPING = {
         0: 'QB',
         4: 'WR',
@@ -25,7 +25,7 @@ class FantasyLeague:
         self.year = year
         self.espn_s2 = espn_s2
         self.swid = swid
-        self.base_url = f"https://fantasy.espn.com/apis/v3/games/ffl/seasons/{self.year}/segments/0/leagues/{self.league_id}"
+        self.base_url = f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{self.year}/segments/0/leagues/{self.league_id}"
         self.cookies = {
             "swid": self.swid,
             "espn_s2": self.espn_s2
