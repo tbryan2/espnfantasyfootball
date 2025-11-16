@@ -6,7 +6,7 @@ class FantasyLeague:
     '''
     ESPN Fantasy Football League class for pulling data from the ESPN API
     '''
-    BASE_URL = "https://fantasy.espn.com/apis/v3/games/ffl/seasons/{year}/segments/0/leagues/{league_id}"
+    BASE_URL = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{year}/segments/0/leagues/{league_id}"
     POSITION_MAPPING = {
         0: 'QB',
         4: 'WR',
@@ -25,7 +25,7 @@ class FantasyLeague:
         self.year = year
         self.espn_s2 = espn_s2
         self.swid = swid
-        self.base_url = f"https://fantasy.espn.com/apis/v3/games/ffl/seasons/{self.year}/segments/0/leagues/{self.league_id}"
+        self.base_url = f"https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{self.year}/segments/0/leagues/{self.league_id}"
         self.cookies = {
             "swid": self.swid,
             "espn_s2": self.espn_s2
@@ -136,29 +136,35 @@ class FantasyLeague:
         # Initialize empty list for team names and team ids
         team_id = []
         team_primary_owner = []
-        team_location = []
-        team_nickname = []
+        team_name = []
         owner_first_name = []
         owner_last_name = []
         team_cookie = []
+
+        members = {member['id']: {'firstName': member['firstName'], 'lastName': member['lastName']} for member in team_json['members']}
 
         # Loop through each team in the JSON
         for team in range(0, len(team_json['teams'])):
             # Append the team id and team name to the list
             team_id.append(team_json['teams'][team]['id'])
-            team_primary_owner.append(team_json['teams'][team]['primaryOwner'])
-            team_location.append(team_json['teams'][team]['location'])
-            team_nickname.append(team_json['teams'][team]['nickname'])
-            owner_first_name.append(team_json['members'][team]['firstName'])
-            owner_last_name.append(team_json['members'][team]['lastName'])
+
+            primary_owner_id = team_json['teams'][team]['primaryOwner']
+            team_primary_owner.append(primary_owner_id)
+            owner_first_name.append(members[primary_owner_id]['firstName'])
+            owner_last_name.append(members[primary_owner_id]['lastName'])
+            
+            # Team name defined by user
+            team_name.append(team_json['teams'][team]['name'])
+            
             team_cookie.append(team_json['members'][team]['id'])
+
+        # TeamName, Username
 
         # Create team DataFrame
         team_df = pd.DataFrame({
             'PlayerFantasyTeam': team_id,
             'TeamPrimaryOwner': team_primary_owner,
-            'Location': team_location,
-            'Nickname': team_nickname,
+            'TeamName': team_name
         })
 
         # Create owner DataFrame
@@ -172,11 +178,7 @@ class FantasyLeague:
         team_df = pd.merge(team_df, owner_df, on='TeamPrimaryOwner', how='left')
 
         # Filter team_df to only include PlayerFantasyTeam, Location, Nickname, OwnerFirstName, and OwnerLastName
-        team_df = team_df[['PlayerFantasyTeam', 'Location',
-                        'Nickname', 'OwnerFirstName', 'OwnerLastName']]
-
-        # Concatenate the two name columns
-        team_df['TeamName'] = team_df['Location'] + ' ' + team_df['Nickname']
+        team_df = team_df[['PlayerFantasyTeam', 'TeamName', 'OwnerFirstName', 'OwnerLastName']]
 
         # Create a column for full name
         team_df['FullName'] = team_df['OwnerFirstName'] + \
